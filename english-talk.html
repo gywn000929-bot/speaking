@@ -1,0 +1,345 @@
+<title>영어 회화 연습장</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* Layout: 상황 칩 → 대화(말풍선) + 오른쪽 핵심 표현. 좁으면 한 열. */
+:root{
+  --bg:#F3F6F5; --surface:#FFFFFF; --ink:#13201D; --muted:#5B6B67; --line:#D9E2DF;
+  --accent:#0E7C6B; --accent-soft:#DCEFEA; --you:#1F3A5F; --you-soft:#E3EAF4; --mark:#C98A00;
+  --good:#1D8A4E; --warn:#B36B00; --bad:#B4372F;
+  --display:"Bricolage Grotesque","IBM Plex Sans KR",system-ui,sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1614; --surface:#18221F; --ink:#E6EEEB; --muted:#93A59F; --line:#2A3833;
+  --accent:#3CC2A8; --accent-soft:#163A33; --you:#9DB9E8; --you-soft:#1C2A3E; --mark:#E9B23A;
+  --good:#4CC47F; --warn:#E9A23A; --bad:#EE7A70; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1614; --surface:#18221F; --ink:#E6EEEB; --muted:#93A59F; --line:#2A3833;
+  --accent:#3CC2A8; --accent-soft:#163A33; --you:#9DB9E8; --you-soft:#1C2A3E; --mark:#E9B23A;
+  --good:#4CC47F; --warn:#E9A23A; --bad:#EE7A70; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{color:var(--muted);margin:6px 0 0}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+select,input[type=range]{accent-color:var(--accent)}
+select{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.chip:focus-visible,button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
+.panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.panel-head h2{font-family:var(--display);font-weight:600;font-size:21px;margin:0}
+.scene{color:var(--muted);font-size:13px;margin:2px 0 0}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.modes button{font:inherit;font-size:13px;padding:7px 12px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.toggle{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer}
+.dialog{display:flex;flex-direction:column;gap:12px}
+.line{display:flex;flex-direction:column;gap:4px;max-width:86%}
+.line.them{align-self:flex-start}
+.line.you{align-self:flex-end;align-items:flex-end}
+.who{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.bubble{padding:10px 14px;border-radius:14px;background:var(--accent-soft);display:flex;gap:10px;align-items:flex-start}
+.you .bubble{background:var(--you-soft)}
+.en{font-size:16px;font-weight:500}
+.ko{font-size:13px;color:var(--muted)}
+.hide-ko .ko{display:none}
+.say{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);cursor:pointer;display:grid;place-items:center;padding:0}
+.say svg{width:14px;height:14px}
+.say.playing{background:var(--accent);color:var(--surface)}
+.practice{width:100%;display:flex;flex-direction:column;gap:8px;background:var(--you-soft);border-radius:14px;padding:12px 14px}
+.practice .hint{font-size:13px;color:var(--you);font-weight:500}
+textarea{font:inherit;font-size:15px;width:100%;min-height:60px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:var(--surface);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.result{font-size:14px;display:flex;flex-direction:column;gap:4px}
+.score{font-weight:700;font-variant-numeric:tabular-nums}
+.score.good{color:var(--good)} .score.mid{color:var(--warn)} .score.low{color:var(--bad)}
+.model{font-weight:500}
+.model .miss{background:color-mix(in srgb,var(--mark) 28%,transparent);border-radius:3px;padding:0 2px}
+.phrases{display:flex;flex-direction:column;gap:0}
+.phrase{padding:12px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.phrase:first-child{border-top:0;padding-top:0}
+.phrase .txt{min-width:0;flex:1}
+.phrase .pen{font-weight:600}
+.phrase .note{font-size:12px;color:var(--mark);margin-top:2px}
+.side-title{font-family:var(--display);font-weight:600;font-size:17px;margin:0 0 12px}
+.progress{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tip{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>영어 회화 <em>연습장</em></h1>
+      <p class="sub">상황을 고르고, 듣고, 직접 말해보세요. 내 차례에는 답을 입력하면 모범 답안과 비교해 드려요.</p>
+    </div>
+    <div class="controls">
+      <label class="ctl" for="voice">목소리 <select id="voice"><option value="">기본</option></select></label>
+      <label class="ctl" for="rate">속도 <input id="rate" type="range" min="0.6" max="1.2" step="0.1" value="0.9"> <span id="rateVal">0.9×</span></label>
+    </div>
+  </header>
+
+  <nav class="chips" id="chips" aria-label="상황 선택"></nav>
+
+  <div class="grid">
+    <section class="panel" aria-live="polite">
+      <div class="panel-head">
+        <div>
+          <h2 id="title"></h2>
+          <p class="scene" id="scene"></p>
+        </div>
+        <div class="row">
+          <div class="modes" role="group" aria-label="모드">
+            <button id="mRead" aria-pressed="true">전체 보기</button>
+            <button id="mPlay" aria-pressed="false">역할극</button>
+          </div>
+          <label class="toggle" for="showKo"><input type="checkbox" id="showKo" checked> 한국어</label>
+        </div>
+      </div>
+      <div class="dialog" id="dialog"></div>
+      <div class="row" style="margin-top:16px;justify-content:space-between">
+        <button class="btn ghost" id="playAll">▶ 대화 전체 듣기</button>
+        <span class="progress" id="progress"></span>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <h3 class="side-title">핵심 표현</h3>
+      <div class="phrases" id="phrases"></div>
+      <p class="tip">역할극 모드: 상대 대사를 듣고, 한국어 힌트를 보며 영어로 답해보세요. 70% 이상 맞으면 통과예요. 소리 내어 따라 말하는 게 제일 효과적입니다.</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+const DATA = [
+ {id:"cafe", name:"카페 주문", scene:"동네 카페에서 커피와 간식을 주문하는 상황", lines:[
+  ["them","Hi there! What can I get for you today?","안녕하세요! 오늘 뭐 드릴까요?"],
+  ["you","Can I get a medium iced latte, please?","미디엄 아이스 라떼 하나 주시겠어요?"],
+  ["them","Sure. Would you like oat milk or regular milk?","네. 귀리 우유로 할까요, 일반 우유로 할까요?"],
+  ["you","Oat milk, please. And could I also get a blueberry muffin?","귀리 우유로 주세요. 그리고 블루베리 머핀도 하나 주실래요?"],
+  ["them","Of course. Is that for here or to go?","물론이죠. 드시고 가세요, 가져가세요?"],
+  ["you","To go, please. Can I pay by card?","가져갈게요. 카드로 결제해도 되나요?"],
+  ["them","Absolutely. That'll be eight fifty.","그럼요. 8달러 50센트입니다."]],
+  phrases:[["Can I get ~, please?","~ 주시겠어요? (주문의 기본)",""],["For here or to go?","드시고 가세요, 가져가세요?","영국: eat in or take away"],["Could I get that with no ice?","얼음 빼고 주실 수 있나요?",""],["Keep the change.","잔돈은 괜찮아요.",""]]},
+ {id:"airport", name:"공항 체크인", scene:"항공사 카운터에서 체크인하고 수하물을 맡기는 상황", lines:[
+  ["them","Good morning. May I see your passport, please?","안녕하세요. 여권 좀 보여주시겠어요?"],
+  ["you","Here you go. I'm flying to Seoul.","여기 있습니다. 서울로 가요."],
+  ["them","Thank you. Do you have any bags to check?","감사합니다. 부칠 짐 있으세요?"],
+  ["you","Yes, just one suitcase.","네, 캐리어 하나요."],
+  ["them","Would you prefer a window or an aisle seat?","창가 자리와 통로 자리 중 어디가 좋으세요?"],
+  ["you","An aisle seat, please. What time does boarding start?","통로 자리로 주세요. 탑승은 몇 시에 시작하나요?"],
+  ["them","Boarding starts at 10:20 at gate 32. Have a nice flight!","10시 20분에 32번 게이트에서 시작합니다. 좋은 여행 되세요!"]],
+  phrases:[["I'd like to check in for my flight to ~.","~행 항공편 체크인하려고요.",""],["Window or aisle?","창가 아니면 통로?",""],["Is my flight on time?","제 비행기 정시에 출발하나요?",""],["My bag is overweight.","제 가방이 무게 초과예요.",""]]},
+ {id:"hotel", name:"호텔 체크인", scene:"예약한 호텔 프런트에서 체크인하는 상황", lines:[
+  ["them","Welcome! Are you checking in?","어서 오세요! 체크인하시나요?"],
+  ["you","Yes, I have a reservation under the name Kim.","네, 김이라는 이름으로 예약했어요."],
+  ["them","Let me check. Yes, a double room for three nights.","확인해 볼게요. 네, 더블룸 3박이네요."],
+  ["you","That's right. Is breakfast included?","맞아요. 조식 포함인가요?"],
+  ["them","Yes, it's served from 7 to 10 on the second floor.","네, 2층에서 7시부터 10시까지 제공됩니다."],
+  ["you","Great. What's the Wi-Fi password?","좋네요. 와이파이 비밀번호가 뭐예요?"],
+  ["them","It's on the card with your room key. Enjoy your stay.","객실 키와 함께 드린 카드에 있어요. 편히 쉬세요."]],
+  phrases:[["I have a reservation under ~.","~ 이름으로 예약했어요.",""],["Could I get a late checkout?","체크아웃 늦게 할 수 있을까요?",""],["The air conditioner isn't working.","에어컨이 작동을 안 해요.",""],["Can you store my luggage?","짐 좀 맡아주실 수 있나요?",""]]},
+ {id:"directions", name:"길 묻기", scene:"낯선 도시에서 지하철역 가는 길을 묻는 상황", lines:[
+  ["you","Excuse me, could you tell me how to get to the subway station?","실례합니다, 지하철역에 어떻게 가는지 알려주실 수 있나요?"],
+  ["them","Sure. Go straight for two blocks and turn left.","네. 두 블록 직진하고 왼쪽으로 도세요."],
+  ["you","Two blocks and then left. Is it far from here?","두 블록 가서 왼쪽이요. 여기서 먼가요?"],
+  ["them","Not really. It's about a five-minute walk.","별로요. 걸어서 5분 정도예요."],
+  ["you","Thank you so much. I really appreciate it.","정말 감사합니다. 큰 도움이 됐어요."],
+  ["them","No problem. You can't miss it.","천만에요. 금방 찾으실 거예요."]],
+  phrases:[["How do I get to ~?","~에 어떻게 가요?",""],["Is it within walking distance?","걸어갈 만한 거리인가요?",""],["Could you show me on the map?","지도로 보여주실 수 있나요?",""],["I think I'm lost.","길을 잃은 것 같아요.",""]]},
+ {id:"smalltalk", name:"스몰토크", scene:"모임에서 처음 만난 사람과 가볍게 대화하는 상황", lines:[
+  ["them","Hi, I don't think we've met. I'm Alex.","안녕하세요, 처음 뵙는 것 같네요. 알렉스예요."],
+  ["you","Nice to meet you, Alex. I'm Minji.","만나서 반가워요, 알렉스. 저는 민지예요."],
+  ["them","So, what do you do, Minji?","민지 씨는 무슨 일 하세요?"],
+  ["you","I work in marketing. How about you?","마케팅 쪽에서 일해요. 당신은요?"],
+  ["them","I'm a software developer. Do you live around here?","저는 개발자예요. 이 근처 사세요?"],
+  ["you","Yes, I moved here last year. I love the neighborhood.","네, 작년에 이사 왔어요. 동네가 정말 좋아요."],
+  ["them","Same here! We should grab coffee sometime.","저도요! 언제 커피 한잔해요."]],
+  phrases:[["How about you?","당신은요? (질문 되돌리기)",""],["What do you do for fun?","쉴 때 뭐 하세요?",""],["That sounds interesting!","재밌겠네요!",""],["It was great talking to you.","얘기 즐거웠어요. (대화 마무리)",""]]},
+ {id:"restaurant", name:"식당", scene:"레스토랑에서 주문하고 계산하는 상황", lines:[
+  ["them","Are you ready to order?","주문하시겠어요?"],
+  ["you","Yes. What do you recommend?","네. 추천해 주실 만한 게 있나요?"],
+  ["them","The grilled salmon is very popular.","연어 구이가 인기가 많아요."],
+  ["you","I'll have that, please. Does it come with a side?","그걸로 할게요. 사이드도 같이 나오나요?"],
+  ["them","It comes with salad or fries.","샐러드나 감자튀김 중에 고르실 수 있어요."],
+  ["you","Salad, please. And could we get the check when you have a moment?","샐러드로 주세요. 그리고 시간 되실 때 계산서 좀 주실래요?"]],
+  phrases:[["Table for two, please.","두 명이요.",""],["I'm allergic to nuts.","견과류 알레르기가 있어요.",""],["Could we get the check?","계산서 주시겠어요?","영국: the bill"],["Can we split the bill?","따로 계산해도 되나요?",""]]},
+ {id:"shopping", name:"쇼핑", scene:"옷 가게에서 사이즈를 묻고 교환하는 상황", lines:[
+  ["them","Hi! Can I help you find anything?","안녕하세요! 찾으시는 거 있으세요?"],
+  ["you","I'm just looking, thanks.","그냥 둘러보는 중이에요, 감사합니다."],
+  ["them","Let me know if you need anything.","필요한 거 있으면 말씀하세요."],
+  ["you","Actually, do you have this in a medium?","사실, 이거 미디엄 사이즈 있나요?"],
+  ["them","Let me check. Here you go. The fitting room is over there.","확인해 볼게요. 여기 있어요. 탈의실은 저쪽이에요."],
+  ["you","Thanks. If it doesn't fit, can I exchange it later?","감사합니다. 안 맞으면 나중에 교환할 수 있나요?"],
+  ["them","Yes, within 30 days with the receipt.","네, 영수증 있으면 30일 이내에 가능해요."]],
+  phrases:[["I'm just looking.","그냥 구경하는 중이에요.",""],["Do you have this in ~?","이거 ~(사이즈/색상) 있나요?",""],["Can I try this on?","입어봐도 되나요?",""],["I'd like a refund.","환불하고 싶어요.",""]]},
+ {id:"doctor", name:"병원", scene:"진료실에서 증상을 설명하는 상황", lines:[
+  ["them","What seems to be the problem today?","오늘 어디가 불편하세요?"],
+  ["you","I've had a sore throat and a fever since yesterday.","어제부터 목이 아프고 열이 나요."],
+  ["them","I see. Do you have any other symptoms?","그렇군요. 다른 증상도 있나요?"],
+  ["you","I have a headache, and I feel very tired.","두통이 있고 많이 피곤해요."],
+  ["them","Are you taking any medication right now?","지금 드시는 약 있나요?"],
+  ["you","No, I'm not. But I'm allergic to penicillin.","아니요. 그런데 페니실린 알레르기가 있어요."],
+  ["them","Thanks for telling me. I'll prescribe something else.","말씀해 주셔서 감사해요. 다른 약으로 처방할게요."]],
+  phrases:[["I've had ~ since ~.","~부터 ~ 증상이 있어요.",""],["It hurts here.","여기가 아파요.",""],["How often should I take this?","이 약 얼마나 자주 먹어야 하나요?",""],["I'd like to make an appointment.","진료 예약하고 싶어요.",""]]}
+];
+
+const $ = s => document.querySelector(s);
+const ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+let cur = DATA[0], mode = "read", step = 0, voices = [];
+const synth = window.speechSynthesis;
+
+function store(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null}}
+
+function loadVoices(){
+  if(!synth) return;
+  voices = synth.getVoices().filter(v=>/^en/i.test(v.lang));
+  const sel = $("#voice"), saved = store("et-voice");
+  sel.innerHTML = '<option value="">기본</option>' + voices.map(v=>`<option value="${v.name}">${v.name} (${v.lang})</option>`).join("");
+  if(saved && voices.some(v=>v.name===saved)) sel.value = saved;
+}
+if(synth){ loadVoices(); synth.onvoiceschanged = loadVoices; }
+
+function speak(text, btn){
+  return new Promise(res=>{
+    if(!synth){ res(); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = parseFloat($("#rate").value);
+    const v = voices.find(v=>v.name===$("#voice").value); if(v) u.voice = v;
+    if(btn) btn.classList.add("playing");
+    u.onend = u.onerror = ()=>{ if(btn) btn.classList.remove("playing"); res(); };
+    synth.speak(u);
+  });
+}
+
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const norm = s => s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean);
+
+function compare(answer, model){
+  const a = norm(answer), m = norm(model);
+  const pool = {}; a.forEach(w=>pool[w]=(pool[w]||0)+1);
+  let hit = 0;
+  const marked = model.split(/(\s+)/).map(tok=>{
+    const w = norm(tok)[0];
+    if(!w) return esc(tok);
+    if(pool[w]){ pool[w]--; hit++; return esc(tok); }
+    return `<span class="miss">${esc(tok)}</span>`;
+  }).join("");
+  return {pct: m.length ? Math.round(hit/m.length*100) : 0, marked};
+}
+
+function bubble(l, i){
+  const [who,en,ko] = l;
+  return `<div class="line ${who}">
+    <span class="who">${who==="you"?"나":"상대"}</span>
+    <div class="bubble"><button class="say" data-i="${i}" aria-label="듣기">${ICON}</button>
+      <div><div class="en">${esc(en)}</div><div class="ko">${esc(ko)}</div></div></div></div>`;
+}
+
+function practiceBox(l, i){
+  return `<div class="line you" style="max-width:100%;width:100%">
+    <span class="who">나 · 내 차례</span>
+    <div class="practice">
+      <span class="hint">힌트: ${esc(l[2])}</span>
+      <textarea id="ans-${i}" placeholder="영어로 답해보세요"></textarea>
+      <div class="row"><button class="btn" id="check">확인</button><button class="btn ghost" id="skip">답 보기</button></div>
+      <div class="result" id="result"></div>
+    </div></div>`;
+}
+
+function render(){
+  $("#chips").innerHTML = DATA.map(d=>`<button class="chip" data-id="${d.id}" aria-pressed="${d===cur}">${d.name}</button>`).join("");
+  $("#title").textContent = cur.name;
+  $("#scene").textContent = cur.scene;
+  $("#mRead").setAttribute("aria-pressed", mode==="read");
+  $("#mPlay").setAttribute("aria-pressed", mode==="play");
+  const d = $("#dialog");
+  if(mode==="read"){
+    d.innerHTML = cur.lines.map(bubble).join("");
+    $("#progress").textContent = `${cur.lines.length}줄`;
+    $("#playAll").hidden = false;
+  } else {
+    let html = "";
+    for(let i=0;i<cur.lines.length && i<=step;i++){
+      const l = cur.lines[i];
+      html += (i===step && l[0]==="you") ? practiceBox(l,i) : bubble(l,i);
+    }
+    if(step>=cur.lines.length) html += `<div class="row" style="justify-content:center;margin-top:8px"><span class="progress">대화 완료!</span><button class="btn" id="again">다시 하기</button></div>`;
+    d.innerHTML = html;
+    $("#progress").textContent = `${Math.min(step+1,cur.lines.length)} / ${cur.lines.length}`;
+    $("#playAll").hidden = true;
+    const ta = d.querySelector("textarea"); if(ta) ta.focus({preventScroll:true});
+  }
+  $("#phrases").innerHTML = cur.phrases.map((p,i)=>`<div class="phrase"><button class="say" data-p="${i}" aria-label="듣기">${ICON}</button>
+    <div class="txt"><div class="pen">${esc(p[0])}</div><div class="ko">${esc(p[1])}</div>${p[2]?`<div class="note">${esc(p[2])}</div>`:""}</div></div>`).join("");
+}
+
+async function advance(){
+  // 역할극: 상대 대사는 자동으로 읽어주고, 내 차례에서 멈춤
+  while(step < cur.lines.length && cur.lines[step][0]==="them"){
+    render();
+    const btn = $(`#dialog .say[data-i="${step}"]`);
+    await speak(cur.lines[step][1], btn);
+    step++;
+  }
+  render();
+}
+
+function startPlay(){ mode="play"; step=0; if(synth) synth.cancel(); advance(); }
+
+document.addEventListener("click", async e=>{
+  const chip = e.target.closest(".chip");
+  if(chip){ cur = DATA.find(d=>d.id===chip.dataset.id); store("et-scene",cur.id); if(synth) synth.cancel(); mode==="play" ? startPlay() : render(); return; }
+  const say = e.target.closest(".say");
+  if(say){
+    if(synth) synth.cancel();
+    const text = say.dataset.p!==undefined ? cur.phrases[+say.dataset.p][0].replace(/~/g,"something") : cur.lines[+say.dataset.i][1];
+    speak(text, say); return;
+  }
+  if(e.target.id==="check" || e.target.id==="skip"){
+    const l = cur.lines[step], ta = $(`#ans-${step}`), r = $("#result");
+    if(e.target.id==="check" && !ta.value.trim()){ r.innerHTML = '<span class="score low">먼저 답을 입력해 주세요.</span>'; return; }
+    const {pct, marked} = compare(ta.value, l[1]);
+    const cls = pct>=70?"good":pct>=40?"mid":"low";
+    const msg = e.target.id==="skip" ? "" : `<span class="score ${cls}">${pct}% 일치 · ${pct>=70?"통과! 잘했어요":pct>=40?"거의 다 왔어요":"모범 답안을 따라 말해보세요"}</span>`;
+    r.innerHTML = `${msg}<span class="model">모범 답안: ${marked}</span><div class="row"><button class="say" id="hear" aria-label="모범 답안 듣기">${ICON}</button><button class="btn" id="next">다음 ▶</button></div>`;
+    speak(l[1], $("#hear"));
+    return;
+  }
+  if(e.target.closest("#hear")){ if(synth) synth.cancel(); speak(cur.lines[step][1], e.target.closest("#hear")); return; }
+  if(e.target.id==="next"){ if(synth) synth.cancel(); step++; advance(); return; }
+  if(e.target.id==="again"){ startPlay(); return; }
+});
+
+document.addEventListener("keydown", e=>{
+  if(e.target.tagName==="TEXTAREA" && e.key==="Enter" && !e.shiftKey){ e.preventDefault(); const n=$("#next"); n ? n.click() : $("#check")?.click(); }
+});
+
+$("#mRead").onclick = ()=>{ mode="read"; if(synth) synth.cancel(); render(); };
+$("#mPlay").onclick = startPlay;
+$("#showKo").onchange = e=>{ $("#dialog").classList.toggle("hide-ko", !e.target.checked); };
+$("#rate").oninput = e=>{ $("#rateVal").textContent = e.target.value+"×"; };
+$("#voice").onchange = e=> store("et-voice", e.target.value);
+$("#playAll").onclick = async ()=>{
+  if(synth) synth.cancel();
+  for(let i=0;i<cur.lines.length;i++){ await speak(cur.lines[i][1], $(`#dialog .say[data-i="${i}"]`)); }
+};
+
+const saved = store("et-scene"); if(saved){ const f = DATA.find(d=>d.id===saved); if(f) cur = f; }
+if(!synth) document.querySelector(".tip").textContent += " (이 브라우저는 음성 재생을 지원하지 않아요.)";
+render();
+</script>
